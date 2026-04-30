@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard do Projeto</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Segoe UI, Arial, sans-serif; background: #f3f4f6; padding: 32px 24px; color: #1a1a1a; }
+.dash { max-width: 920px; margin: 0 auto; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+.title-block h1 { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+.title-block p { font-size: 13px; color: #6b7280; margin-top: 4px; }
+.badge { font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 8px; }
+.badge-green  { background: #dcfce7; color: #166534; }
+.badge-amber  { background: #fef9c3; color: #854d0e; }
+.badge-red    { background: #fee2e2; color: #991b1b; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.metric { background: #fff; border-radius: 12px; padding: 18px; border: 1px solid #e5e7eb; }
+.metric .label { font-size: 12px; color: #9ca3af; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.metric .value { font-size: 28px; font-weight: 700; color: #1a1a1a; }
+.metric .sub { font-size: 12px; margin-top: 4px; color: #9ca3af; }
+.sub-green { color: #16a34a !important; }
+.sub-amber { color: #d97706 !important; }
+.sub-red   { color: #dc2626 !important; }
+.section-title { font-size: 11px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+.divider { border: none; border-top: 1px solid #e5e7eb; margin: 28px 0; }
+.members { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 28px; }
+.member-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.av-blue   { background: #dbeafe; color: #1e40af; }
+.av-teal   { background: #d1fae5; color: #065f46; }
+.av-amber  { background: #fef3c7; color: #92400e; }
+.av-purple { background: #ede9fe; color: #5b21b6; }
+.av-pink   { background: #fce7f3; color: #9d174d; }
+.av-gray   { background: #f3f4f6; color: #374151; }
+.member-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.member-role { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+.tasks { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.task { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.task-info { flex: 1; }
+.task-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.task-meta { font-size: 12px; color: #9ca3af; margin-top: 3px; }
+.pill { font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
+.pill-green { background: #dcfce7; color: #166534; }
+.pill-amber { background: #fef9c3; color: #854d0e; }
+.pill-red   { background: #fee2e2; color: #991b1b; }
+.pill-blue  { background: #dbeafe; color: #1e40af; }
+.pill-gray  { background: #f3f4f6; color: #374151; }
+.progress-wrap { height: 7px; background: #f3f4f6; border-radius: 99px; width: 90px; flex-shrink: 0; }
+.progress-bar  { height: 100%; border-radius: 99px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+@media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: #6b7280; width: 80px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 10px; background: #f3f4f6; border-radius: 99px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 99px; }
+.bar-pct { font-size: 12px; color: #9ca3af; width: 34px; text-align: right; }
+.risks { display: flex; flex-direction: column; gap: 10px; }
+.risk { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #f3f4f6; }
+.risk:last-child { border-bottom: none; padding-bottom: 0; }
+.risk-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.risk-text  { font-size: 13px; color: #1a1a1a; flex: 1; line-height: 1.5; }
+.risk-owner { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+.footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.footer-note { font-size: 12px; color: #9ca3af; }
+</style>
+</head>
+<body>
+<div class="dash">
+
+
+  <!-- ============================================================
+  BLOCO 1 — CABEÇALHO
+  Atualiza toda sexta:
+  · Nome do projeto: linha com <h1>
+  · Semana e data: linha com <p>
+  · Status geral: troca a classe do badge:
+      badge-green = No prazo
+      badge-amber = Em risco
+      badge-red   = Atrasado
+  ============================================================ -->
+  <div class="header">
+    <div class="title-block">
+      <h1>Nome do Projeto</h1>
+      <p>Semana 17 &middot; Sexta-feira, 30 de abril de 2026</p>
+    </div>
+    <span class="badge badge-green">No prazo</span>
+  </div>
+
+
+  <!-- ============================================================
+  BLOCO 2 — MÉTRICAS (4 números)
+  Atualiza os valores e o texto de apoio toda sexta.
+  Cor do texto de apoio: sub-green / sub-amber / sub-red
+  ============================================================ -->
+  <div class="metrics">
+
+    <div class="metric">
+      <div class="label">Progresso geral</div>
+      <div class="value">68%</div>
+      <div class="sub sub-green">↑ +5% esta semana</div>
+    </div>
+
+    <div class="metric">
+      <div class="label">Tarefas concluídas</div>
+      <div class="value">34</div>
+      <div class="sub">de 50 tarefas</div>
+    </div>
+
+    <div class="metric">
+      <div class="label">Riscos ativos</div>
+      <div class="value">2</div>
+      <div class="sub sub-amber">1 crítico</div>
+    </div>
+
+    <div class="metric">
+      <div class="label">Dias para entrega</div>
+      <div class="value">21</div>
+      <div class="sub">Entrega: 21 mai</div>
+    </div>
+
+  </div>
+
+
+  <!-- ============================================================
+  BLOCO 3 — EQUIPA
+  Só altera se alguém entrar ou sair.
+  Iniciais do avatar = primeiras letras do nome (ex: SG).
+  Cores: av-blue / av-teal / av-amber / av-purple / av-pink / av-gray
+  Para adicionar membro: copia um bloco <div class="member-card">
+  Para remover membro: apaga o bloco completo
+  ============================================================ -->
+  <div class="section-title">Equipa do projeto</div>
+  <div class="members">
+
+    <div class="member-card">
+      <div class="avatar av-blue">SG</div>
+      <div>
+        <div class="member-name">Soraya Gonzaga</div>
+        <div class="member-role">Program Manager</div>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="avatar av-teal">JF</div>
+      <div>
+        <div class="member-name">Jorge Felix</div>
+        <div class="member-role">Portfolio Manager</div>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="avatar av-amber">TT</div>
+      <div>
+        <div class="member-name">Thu Thu Aung</div>
+        <div class="member-role">APP Delivery Manager</div>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="avatar av-purple">BC</div>
+      <div>
+        <div class="member-name">Bryan Chung</div>
+        <div class="member-role">Portfolio Manager - Korea</div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+
+  <!-- ============================================================
+  BLOCO 4 — TAREFAS DA SEMANA
+  Atualiza toda sexta.
+  Status disponíveis (troca a classe pill-XXX e o texto):
+      pill-green = Concluído
+      pill-blue  = Em progresso
+      pill-amber = Em atraso
+      pill-red   = Bloqueado
+      pill-gray  = Não iniciado
+  Barra de progresso: altera o valor de width (ex: 70%)
+  Para tarefas concluídas: apaga a linha da barra de progresso
+  Para adicionar tarefa: copia um bloco <div class="task">
+  Para remover tarefa: apaga o bloco completo
+  ============================================================ -->
+  <div class="section-title">Entregas desta semana</div>
+  <div class="tasks">
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-name">Descrição da tarefa 1</div>
+        <div class="task-meta">Responsável: Nome · Área</div>
+      </div>
+      <span class="pill pill-green">Concluído</span>
+    </div>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-name">Descrição da tarefa 2</div>
+        <div class="task-meta">Responsável: Nome · Área</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:70%; background:#3b82f6;"></div></div>
+      <span class="pill pill-blue">Em progresso</span>
+    </div>
+
+    <div class="task">
+      <div class="task-info">
+        <div class="task-name">Descrição da tarefa 3</div>
+        <div class="task-meta">Responsável: Nome · Área</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:35%; background:#f59e0b;"></div></div>
+      <span class="pill pill-amber">Em atraso</span>
+    </div>
+
+  </div>
+
+
+  <!-- ============================================================
+  BLOCO 5 — PROGRESSO POR ÁREA + RISCOS
+  Esquerda: atualiza width (ex: 80%) e o texto da percentagem
+  Direita: atualiza descrição, responsável e prazo de cada risco
+  Cor do ponto de risco:
+      #ef4444 = vermelho (crítico)
+      #f59e0b = amarelo (médio)
+      #22c55e = verde (baixo)
+  Para adicionar risco: copia um bloco <div class="risk">
+  Para remover risco: apaga o bloco completo
+  ============================================================ -->
+  <div class="two-col">
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px;">Progresso por área</div>
+      <div class="bar-row">
+        <span class="bar-label">Backend</span>
+        <div class="bar-track"><div class="bar-fill" style="width:80%; background:#3b82f6;"></div></div>
+        <span class="bar-pct">80%</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Frontend</span>
+        <div class="bar-track"><div class="bar-fill" style="width:65%; background:#10b981;"></div></div>
+        <span class="bar-pct">65%</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">QA</span>
+        <div class="bar-track"><div class="bar-fill" style="width:45%; background:#f59e0b;"></div></div>
+        <span class="bar-pct">45%</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">DevOps</span>
+        <div class="bar-track"><div class="bar-fill" style="width:90%; background:#8b5cf6;"></div></div>
+        <span class="bar-pct">90%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px;">Riscos e bloqueios</div>
+      <div class="risks">
+
+        <div class="risk">
+          <div class="risk-dot" style="background:#ef4444;"></div>
+          <div>
+            <div class="risk-text">Descrição do risco crítico aqui</div>
+            <div class="risk-owner">Responsável: Nome · Prazo: 02 mai</div>
+          </div>
+          <span class="pill pill-red">Crítico</span>
+        </div>
+
+        <div class="risk">
+          <div class="risk-dot" style="background:#f59e0b;"></div>
+          <div>
+            <div class="risk-text">Descrição do risco médio aqui</div>
+            <div class="risk-owner">Responsável: Nome · Prazo: 05 mai</div>
+          </div>
+          <span class="pill pill-amber">Médio</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ============================================================
+  BLOCO 6 — RODAPÉ
+  Atualiza a data da próxima sexta-feira.
+  ============================================================ -->
+  <div class="footer">
+    <span class="footer-note">Próxima atualização: sexta-feira, 7 de maio de 2026</span>
+    <span class="footer-note">Dashboard semanal do projeto</span>
+  </div>
+
+
+</div>
+</body>
+</html>
